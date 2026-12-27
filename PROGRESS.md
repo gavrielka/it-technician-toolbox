@@ -48,3 +48,8 @@ The user confirmed Phases 1 and 2 on Windows. Their ZIPs remain available. Phase
 4. Review Windows Repair previews and cancel at confirmation. Verify service listing and read-only Windows Update and network diagnostics. Check output, errors and scaling. Any elevated maintenance validation belongs on a backed-up test system under manual supervision only.
 5. With a .NET 10 SDK, tests/WindowsSmoke.ps1 runs the console checks, publishes and checks WPF startup. It never approves repairs.
 6. Record outcomes before Phase 4 security review, packaging, installer and release documentation.
+
+## 1.1.0 Help Desk release candidate
+- Separate help-desk-v1.1 branch. Includes spooler status logging, private ticket summaries, optional output, notes, local history, comparison, TXT/PDF, recent events and pending reboot checks.
+- Linux cross-build and 64 console checks passed. NuGet reported no known vulnerable packages. No repair commands were run.
+- Windows acceptance pending. Test portable launch, ticket clipboard, exports, persistence, comparison, confirmation cancellation, installer and uninstall. Validate actual service transitions and SFC/DISM output only in an authorized manual test. The unsigned build may trigger SmartScreen.

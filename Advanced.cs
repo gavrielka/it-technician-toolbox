@@ -16,7 +16,7 @@ public static class Advanced
     private static readonly string[] Names =
     [
         "SFC /scannow", "DISM CheckHealth", "DISM ScanHealth", "DISM RestoreHealth",
-        "Windows Update diagnostics", "Network diagnostics", "List services", "Start service", "Restart service"
+        "Windows Update diagnostics", "Network diagnostics", "Recent system events", "Pending reboot", "List services", "Start service", "Restart service"
     ];
     private static readonly string[] Allowed = ["Spooler", "WSearch", "AudioSrv"];
     public static string[] Actions => [.. Names];
@@ -122,6 +122,19 @@ public static class Advanced
             "DISM RestoreHealth" => "Dism.exe /Online /Cleanup-Image /RestoreHealth /LimitAccess",
             "Windows Update diagnostics" => Updates,
             "Network diagnostics" => Network,
+            "Recent system events" => """
+                Get-WinEvent -FilterHashtable @{LogName='System';Level=1,2,3;StartTime=(Get-Date).AddDays(-1)} -MaxEvents 30 |
+                    Format-List TimeCreated,LevelDisplayName,ProviderName,Id,Message
+                """,
+            "Pending reboot" => """
+                $ErrorActionPreference = 'Stop'
+                $base = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion'
+                'Component servicing pending: ' + (Test-Path "$base\Component Based Servicing\RebootPending")
+                'Windows Update pending: ' + (Test-Path "$base\WindowsUpdate\Auto Update\RebootRequired")
+                $session = Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager'
+                'Pending file operations: ' + [bool]$session.PendingFileRenameOperations
+                'Indicators only. Other restart requests may exist.'
+                """,
             "List services" => ListServices,
             _ => throw new ArgumentException("Choose a supported Windows action.")
         };
@@ -229,6 +242,22 @@ public static class Advanced
         bool native = command.StartsWith("Dism.exe ", StringComparison.Ordinal) || command == "sfc.exe /scannow";
         string line = native ? @"& ([Environment]::SystemDirectory + '\" + command.Split(' ')[0] + "') " +
             command[(command.IndexOf(' ') + 1)..] : command;
+        if (!native)
+        {
+            // Service names come exclusively from Preview's allowlist.
+            string name = command.Split(' ')[^1];
+            line = $$"""
+                $svc = Get-Service -Name {{name}}
+                $writer.WriteLine('Before: ' + $svc.Status)
+                try {
+                    {{command}}
+                    $svc.WaitForStatus('Running',[TimeSpan]::FromSeconds(20))
+                } finally {
+                    $svc.Refresh()
+                    $writer.WriteLine('After: ' + $svc.Status)
+                }
+                """;
+        }
         string encoding = command == "sfc.exe /scannow" ? "[Console]::OutputEncoding = [Text.Encoding]::Unicode" : "";
         return $$"""
             $ErrorActionPreference = 'Stop'
@@ -240,7 +269,7 @@ public static class Advanced
             $code = 0
             try {
                 {{encoding}}
-                {{line}} 2>&1 | ForEach-Object { $writer.WriteLine([string]$_) }
+                {{(native ? line : "& { " + line + " }")}} 2>&1 | ForEach-Object { $writer.WriteLine([string]$_) }
                 {{(native ? "$code = $LASTEXITCODE" : "$writer.WriteLine('Service command completed.')")}}
             } catch {
                 $writer.WriteLine($_.Exception.Message)

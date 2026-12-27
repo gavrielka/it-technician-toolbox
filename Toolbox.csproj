@@ -8,7 +8,7 @@
     <Nullable>enable</Nullable>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <Product>IT Technician Toolbox</Product>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Company>IT Technician Toolbox Project</Company>
     <Description>IT Technician Toolbox</Description>
     <ApplicationIcon>assets/Toolbox.ico</ApplicationIcon>

@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory() as temp:
     sign(root/'Toolbox.exe')
     groups = defaultdict(list)
     files = sorted(p for p in root.rglob('*') if p.is_file() and p.suffix != '.pdb')
-    portable = out/'Toolbox-1.0.0-win-x64.zip'
+    portable = out/'Toolbox-1.1.0-win-x64.zip'
     with zipfile.ZipFile(portable,'w',zipfile.ZIP_DEFLATED) as z:
         for p in files:
             rel = p.relative_to(root)
@@ -45,9 +45,9 @@ with tempfile.TemporaryDirectory() as temp:
         (out/(name+'.nsh')).write_text('\n'.join(lines)+'\n',encoding='utf-8-sig')
     flag = '/' if os.name == 'nt' else '-'
     run('makensis',flag+'V2',flag+'DOUT='+str(out),*([flag+'DSIGN_ID='+cert] if cert else []),'packaging/setup.nsi')
-    setup = out/'Toolbox-1.0.0-Setup.exe'
+    setup = out/'Toolbox-1.1.0-Setup.exe'
     sign(setup)
-    source = out/'Toolbox-1.0.0-source.zip'
+    source = out/'Toolbox-1.1.0-source.zip'
     with zipfile.ZipFile(source,'w',zipfile.ZIP_DEFLATED) as z:
         for pattern in ['*.cs','*.xaml','*.csproj','*.slnx','*.props','*.md','.gitignore','tests/*.cs','tests/*.csproj','tests/*.ps1','packaging/*.nsi','packaging/*.py','assets/*.ico','assets/*.svg']:
             for p in sorted(Path('.').glob(pattern)):

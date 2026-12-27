@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../Diagnostics.cs;../Workspace.cs;../NetworkTools.cs;../Printers.cs;../Advanced.cs;../History.cs;../Report.cs;../Operations.cs;../Maintenance.cs;../Cleanup.cs"/>
+    <Compile Include="../Diagnostics.cs;../Workspace.cs;../NetworkTools.cs;../Printers.cs;../Advanced.cs;../History.cs;../Report.cs;../Operations.cs;../Maintenance.cs;../Cleanup.cs;../Ticket.cs"/>
   </ItemGroup>
   <Import Project="../Packages.props"/>
 </Project>

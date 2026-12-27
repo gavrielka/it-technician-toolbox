@@ -90,7 +90,7 @@ public partial class MainWindow : Window
 
     void About(object sender, RoutedEventArgs e) =>
         MessageBox.Show(this, """
-            IT Technician Toolbox   1.0.0
+            IT Technician Toolbox   1.1.0
             Windows x64  •  .NET 10
             IT Technician Toolbox Project
 
@@ -101,6 +101,14 @@ public partial class MainWindow : Window
             For usage and safety guidance, see USER-GUIDE.md
             in the application folder.
             """, "About IT Technician Toolbox", MessageBoxButton.OK, MessageBoxImage.Information);
+
+    void HistoryClick(object sender, RoutedEventArgs e) => OpenTickets(null);
+    void TicketClick(object sender, RoutedEventArgs e) => OpenTickets(model.Latest);
+    void OpenTickets(Ticket? entry)
+    {
+        try { new TicketWindow(this,model.Store,entry,model.Latest) { Owner = this }.ShowDialog(); }
+        catch (Exception ex) { model.Status = "Ticket unavailable. " + ex.Message; }
+    }
 
     void Copy(object sender, RoutedEventArgs e)
     {

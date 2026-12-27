@@ -31,12 +31,30 @@ public sealed class History(string path)
             init.CommandText = """
                 PRAGMA secure_delete=ON;
                 CREATE TABLE IF NOT EXISTS reports(id INTEGER PRIMARY KEY AUTOINCREMENT, label TEXT NOT NULL, data TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS tickets(id INTEGER PRIMARY KEY AUTOINCREMENT, label TEXT NOT NULL, body TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS settings(name TEXT PRIMARY KEY, value TEXT NOT NULL);
                 """;
             init.ExecuteNonQuery();
             return db;
         }
         catch { db.Dispose(); throw; }
+    }
+
+    public void SaveTicket(string label, string body) =>
+        Execute("INSERT INTO tickets(label,body) VALUES($label,$body)", ("$label",label), ("$body",body));
+    public string ReadTicket(long id) => Execute("SELECT body FROM tickets WHERE id=$id", ("$id",id)) as string
+        ?? throw new InvalidOperationException("Entry no longer exists.");
+    public void DeleteTicket(long id) => Execute("DELETE FROM tickets WHERE id=$id", ("$id",id));
+    public void ClearTickets() => Execute("DELETE FROM tickets");
+    public List<HistoryItem> Tickets()
+    {
+        using var db = Open();
+        using var cmd = db.CreateCommand();
+        cmd.CommandText = "SELECT id,label FROM tickets ORDER BY id DESC";
+        using var rows = cmd.ExecuteReader();
+        var list = new List<HistoryItem>();
+        while (rows.Read()) list.Add(new(rows.GetInt64(0),rows.GetString(1)));
+        return list;
     }
 
     object? Execute(string sql, params (string Key, object Value)[] args)

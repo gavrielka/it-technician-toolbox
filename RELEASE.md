@@ -1,4 +1,4 @@
-# Building and validating 1.0.0
+# Building and validating 1.1.0
 
 Use Python 3.10+, .NET SDK 10 and NSIS 3.11 with amd64 Unicode stubs and plug-ins. Put makensis on PATH. Use a clean checkout and review the pinned dependencies in Packages.props.
 

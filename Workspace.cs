@@ -53,7 +53,14 @@ public sealed partial class Workspace : INotifyPropertyChanged
         samples.Select(select).Select(n => n is null ? 0 : Math.Max(1,n.Value * .32)).ToArray();
     public string Sample { get; private set; } = "Reading counters…";
     public string Target { get; set; } = "localhost";
-    public string Output { get; private set; } = "";
+    public Ticket? Latest { get; private set; }
+    public bool CanTicket => Ready && Latest != null;
+    string output = "";
+    public string Output
+    {
+        get => output;
+        private set { output = value; Latest = null; }
+    }
     string status = "";
     public string Status { get => status; set { status = value; Refresh(); } }
     string page = "Dashboard";
@@ -102,9 +109,31 @@ public sealed partial class Workspace : INotifyPropertyChanged
         using var operation = new CancellationTokenSource();
         current = operation;
         Status = "Applying change…";
-        try { Output = await Printers.RunAsync(action, operation.Token, name); }
-        catch (Exception ex) { Output = ex.Message; }
-        finally { current = null; Changing = false; Status = "Review the result below. Refresh to verify."; }
+        var start = DateTimeOffset.Now;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        string cmd = "", result, outcome;
+        try
+        {
+            if (action is "Restart spooler" or "Start spooler")
+            {
+                string change = action == "Restart spooler" ? "Restart service" : "Start service";
+                cmd = Advanced.Preview(change,"Spooler");
+                result = await Advanced.RunAsync(change, "Spooler", new Progress<string>(), operation.Token);
+                outcome = Ticket.Outcome(result);
+            }
+            else
+            {
+                result = await Printers.RunAsync(action, operation.Token, name);
+                outcome = "Command completed • verify result";
+            }
+        }
+        catch (Exception ex) { result = ex.Message; outcome = "Failed or declined • verify status"; }
+        current = null;
+        Changing = false;
+        var entry = new Ticket(start, clock.Elapsed, action, cmd, outcome, result);
+        Output = entry.Summary() + Environment.NewLine + result;
+        Latest = entry;
+        Status = outcome;
     }
     public string ButtonLabel => TempPage ? "Preview files" : FilesPage ? "Find large files" : Repairs ? "Review and run…" : Reports ? "Generate report" : NeedsTarget ? "Run test" : "Refresh";
     public string Page
@@ -156,6 +185,8 @@ public sealed partial class Workspace : INotifyPropertyChanged
         }
         using var request = new CancellationTokenSource();
         current = request;
+        var start = DateTimeOffset.Now;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         Status = "Running…";
         AppUsage[]? apps = null;
         TempItem[]? files = null;
@@ -224,7 +255,19 @@ public sealed partial class Workspace : INotifyPropertyChanged
             report = captured;
             ShowReport();
         }
-        else Status = Repairs && result.Contains("Exit code ") ? "Finished • review output and exit code." : message;
+        else
+        {
+            if (!Reports && result.Length > 0)
+            {
+                string outcome = message.StartsWith("Finished") ?
+                    (Repairs ? Ticket.Outcome(result) : "Completed • review output") : message;
+                Latest = new(start,clock.Elapsed,Repairs ? action : Page,
+                    Repairs && (ServiceNeeded || action.StartsWith("SFC") || action.StartsWith("DISM")) ? CommandText : "",
+                    outcome,result);
+                if (Repairs) message = outcome;
+            }
+            Status = message;
+        }
     }
 
     public async Task MonitorAsync(CancellationToken token)

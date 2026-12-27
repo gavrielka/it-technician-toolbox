@@ -64,7 +64,7 @@ public record Report(DateTimeOffset Created, Snapshot Data, string Details, bool
             case ".csv":
                 File.WriteAllLines(path, Rows().Select(x => Cell(x.Item1)+","+Cell(x.Item2)).Prepend("Field,Value"),Encoding.UTF8);
                 break;
-            case ".pdf": WritePdf(path); break;
+            case ".pdf": WritePdf(path, Text(), Identified); break;
             default: throw new ArgumentException("Choose a PDF, CSV or TXT extension.");
         }
     }
@@ -78,16 +78,16 @@ public record Report(DateTimeOffset Created, Snapshot Data, string Details, bool
             : "/usr/share/fonts/truetype/dejavu/DejaVuSans" + (faceName == "bold" ? "-Bold" : "") + ".ttf");
     }
 
-    void WritePdf(string path)
+    public static void WritePdf(string path, string text, bool identified, string title = "System diagnostic report")
     {
         GlobalFontSettings.FontResolver ??= new ReportFonts();
         using var doc = new PdfDocument();
-        doc.Info.Title = "System diagnostic report";
+        doc.Info.Title = title;
         var font = new XFont("Arial",10);
         var heading = new XFont("Arial",19,XFontStyleEx.Bold);
         var blue = new XSolidBrush(XColor.FromArgb(21,88,199));
         var ink = new XSolidBrush(XColor.FromArgb(16,31,56));
-        var lines = new Queue<string>(Text().ReplaceLineEndings("\n").Split('\n'));
+        var lines = new Queue<string>(text.ReplaceLineEndings("\n").Split('\n'));
         string rest = "";
         while (lines.Count > 0 || rest.Length > 0)
         {
@@ -96,7 +96,7 @@ public record Report(DateTimeOffset Created, Snapshot Data, string Details, bool
             using var g = XGraphics.FromPdfPage(page);
             g.DrawRectangle(ink,0,0,596,86);
             g.DrawString("IT TECHNICIAN TOOLBOX",font,XBrushes.Cyan,40,30);
-            g.DrawString("System diagnostic report",heading,XBrushes.White,40,62);
+            g.DrawString(title,heading,XBrushes.White,40,62);
             for (int y = 118; y < 785 && (lines.Count > 0 || rest.Length > 0); y += 15)
             {
                 var line = rest.Length > 0 ? rest : lines.Dequeue().Replace("\t","    ");
@@ -107,7 +107,7 @@ public record Report(DateTimeOffset Created, Snapshot Data, string Details, bool
                 rest = line[n..];
             }
             g.DrawLine(XPens.LightGray,40,797,555,797);
-            g.DrawString(Identified ? "Contains system identifiers" : "Private summary",font,blue,40,818);
+            g.DrawString(identified ? "May contain identifiers" : "Private summary",font,blue,40,818);
             g.DrawString($"Page {doc.PageCount}",font,ink,500,818);
         }
         doc.Save(path);

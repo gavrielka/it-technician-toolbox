@@ -1,15 +1,17 @@
 # IT Technician Toolbox
 
-**1.0.0 release candidate · Windows x64 · .NET 10 LTS · WPF**
+**1.1.0 release candidate · Windows x64 · .NET 10 LTS · WPF**
+
+**Help Desk update** — Preview support tickets, export TXT or PDF, compare a saved ticket with a current summary and review Print Spooler transitions. See [the guide](USER-GUIDE.md).
 
 A local desktop toolkit for IT support. Inspect a workstation, troubleshoot a network or printer, and export a diagnostic report. There is no account, telemetry or backend service. Network diagnostics use the selected targets and local resolver.
 
 ## Downloads and verification
 
-Use Toolbox-1.0.0-Setup.exe for a per-user installation or extract Toolbox-1.0.0-win-x64.zip into an empty folder. Both bundle the .NET runtime. This build is unsigned. Check SHA256SUMS.txt against the file you downloaded.
+Use Toolbox-1.1.0-Setup.exe for a per-user installation or extract Toolbox-1.1.0-win-x64.zip into an empty folder. Both bundle the .NET runtime. This build is unsigned. Check SHA256SUMS.txt against the file you downloaded.
 
 ~~~powershell
-Get-FileHash .\Toolbox-1.0.0-Setup.exe -Algorithm SHA256
+Get-FileHash .\Toolbox-1.1.0-Setup.exe -Algorithm SHA256
 ~~~
 
 Read the [user guide](USER-GUIDE.md), [security review](SECURITY.md), [test record](PROGRESS.md) and [third-party notices](THIRD-PARTY.md). Windows installation, UAC and hardware validation are pending for this candidate.

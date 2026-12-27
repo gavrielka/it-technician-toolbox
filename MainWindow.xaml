@@ -47,7 +47,8 @@
     <TextBlock Foreground="White" FontSize="30" FontWeight="Bold" Text="Toolbox"/>
    </StackPanel>
    </StackPanel>
-   <Button Content="About  ·  v1.0.0" DockPanel.Dock="Bottom" Background="#101F38" Foreground="#B6D4ED" Margin="12,0,12,10" Click="About"/>
+   <Button Content="About  ·  v1.1.0" DockPanel.Dock="Bottom" Background="#101F38" Foreground="#B6D4ED" Margin="12,0,12,10" Click="About"/>
+   <Button DockPanel.Dock="Bottom" Content="Ticket history" Click="HistoryClick" IsEnabled="{Binding Ready}" Margin="18,0"/>
    <Button x:Name="ThemeButton" DockPanel.Dock="Bottom" Margin="18,10" Background="#233956" Foreground="White" Click="SwitchTheme"/>
    <ListBox IsEnabled="{Binding CanNavigate}" Background="Transparent" BorderThickness="0" Margin="12,0" ItemsSource="{Binding Pages}"
             SelectedItem="{Binding Page,Mode=TwoWay}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -291,6 +292,7 @@
      </StackPanel>
      <ProgressBar DockPanel.Dock="Top" Height="4" Margin="0,12,0,0" Foreground="#09BBD7" IsIndeterminate="{Binding Busy}" Visibility="{Binding Busy, Converter={StaticResource Visible}}"/>
      <DockPanel DockPanel.Dock="Top" Margin="0,16">
+      <Button DockPanel.Dock="Right" Content="Copy for ticket…" Click="TicketClick" Visibility="{Binding CanTicket,Converter={StaticResource Visible}}" Margin="8,0,0,0" ToolTip="Preview, save or export TXT and PDF"/>
       <Button DockPanel.Dock="Right" Content="Copy results" Click="Copy" IsEnabled="{Binding Ready}"/>
       <TextBlock Text="{Binding Status}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
      </DockPanel>

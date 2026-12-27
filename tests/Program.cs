@@ -243,3 +243,36 @@ searchVm.Search = "no such tool";
 Check(searchVm.NoMatches,"empty search state");
 searchVm.Search = "";
 Check(searchVm.Shortcuts.Count() == searchVm.Pages.Length - 1,"all shortcuts restored");
+
+var fixture = new Ticket(DateTimeOffset.Now,TimeSpan.FromSeconds(2),"Restart spooler",
+    Advanced.Preview("Restart service","Spooler"),"Exit code 0 • review output",
+    "Before: Stopped\r\nAfter: Running\r\nAfter: secret\n192.168.1.10");
+string ticketText = fixture.Summary();
+Check(ticketText.Contains("Before: Stopped") && ticketText.Contains("After: Running") &&
+    !ticketText.Contains("secret") && !ticketText.Contains("192.168"),"allowlisted spooler status and private ticket");
+Check(Ticket.Outcome("Exit code 3010. Review").Contains("restart required") &&
+    Ticket.Outcome("Exit code 5. Review").Contains("errors") &&
+    Ticket.Outcome("unable to fix\nExit code 0. Review").Contains("unresolved"),"repair exit and findings");
+var ticketDir = Directory.CreateTempSubdirectory();
+try
+{
+    var db = new History(Path.Combine(ticketDir.FullName,"history.db"));
+    db.Dark = true;
+    db.SaveTicket(fixture.Label,ticketText);
+    db.SaveTicket(fixture.Label,"O'Brien");
+    var rows = db.Tickets();
+    Check(rows.Count == 2 && db.ReadTicket(rows[0].Id) == "O'Brien","ticket storage and order");
+    db.DeleteTicket(rows[0].Id);
+    Check(db.ReadTicket(db.Tickets().Single().Id) == ticketText,"delete one ticket");
+    db.ClearTickets();
+    Check(db.Dark && db.Tickets().Count == 0,"clear tickets preserves preferences");
+    var pdf = Path.Combine(ticketDir.FullName,"ticket.pdf");
+    Report.WritePdf(pdf,ticketText,true,"Support ticket");
+    Check(File.ReadAllBytes(pdf).Take(4).SequenceEqual("%PDF"u8.ToArray()),"ticket PDF");
+}
+finally { ticketDir.Delete(true); }
+var probe = new Workspace((_,_,_)=>Task.FromResult("private-device")) { Page = "Ping" };
+await probe.RunAsync();
+Check(probe.CanTicket && !probe.Latest!.Summary().Contains("private-device"),"private diagnostic summary");
+probe.Page = "Dashboard";
+Check(!probe.CanTicket,"no stale ticket after navigation");

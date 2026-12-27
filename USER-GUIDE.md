@@ -1,4 +1,4 @@
-# IT Technician Toolbox 1.0.0 | User guide
+# IT Technician Toolbox 1.1.0 | User guide
 
 ## Getting started
 
@@ -64,3 +64,13 @@ Use only authorized targets. The app uses no telemetry, saved credentials or clo
 - Start and restart request Windows elevation for the service operation. Restart may interrupt printing. Clear queue requires the exact name of one local, non-network queue and sufficient document permissions. It cancels all pending jobs, potentially including other users' documents. Each modification requires a separate confirmation. Refresh afterward to verify. If a change times out it may still finish. Verify before retrying.
 
 NetworkTools.cs contains network diagnostics and range validation. Printers.cs contains fixed Windows commands for printer diagnostics and maintenance. The app does not save scan results.
+
+## Help Desk update
+
+After a diagnostic, choose **Copy for ticket**. Enter an optional ticket number and notes. Review the preview and copy, export TXT/PDF or save locally. Raw output is excluded by default. Include it only after checking for sensitive information. Notes, ticket numbers and opted-in output are not redacted. Copy results still copies the main output directly.
+
+Ticket history is separate from report history in the same unencrypted database. Select a saved entry to view, delete or compare with the current diagnostic summary. Clear history removes all saved tickets after confirmation. No automatic ticket uploads or background logging occur.
+
+Printer diagnostics → Restart spooler prompts for confirmation and Windows elevation. This can interrupt printing. The operation does not request queue deletion. Review the before and after states. If elevation fails, status may be unavailable.
+
+In Windows Repair, select SFC or DISM for a command preview. Exit codes describe execution. Check full output for findings, especially on non-English Windows. Pending reboot checks common registry indicators. Recent system events lists up to 30 warnings, errors and critical System events from the last day.
